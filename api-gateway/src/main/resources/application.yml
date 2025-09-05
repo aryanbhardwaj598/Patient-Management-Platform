@@ -1,0 +1,204 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  
+  cloud:
+    gateway:
+      routes:
+        # Authentication Service
+        - id: auth-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: auth-service-cb
+                fallbackUri: forward:/fallback/auth
+        
+        # Patient Service
+        - id: patient-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/patients/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: patient-service-cb
+                fallbackUri: forward:/fallback/patient
+        
+        # Doctor Service
+        - id: doctor-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/v1/doctors/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: doctor-service-cb
+                fallbackUri: forward:/fallback/doctor
+        
+        # Appointment Service
+        - id: appointment-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/v1/appointments/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: appointment-service-cb
+                fallbackUri: forward:/fallback/appointment
+        
+        # Billing Service
+        - id: billing-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/v1/billing/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: billing-service-cb
+                fallbackUri: forward:/fallback/billing
+        
+        # Notification Service
+        - id: notification-service
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: notification-service-cb
+                fallbackUri: forward:/fallback/notification
+      
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+      
+      default-filters:
+        - name: JwtAuthentication
+        - name: RateLimiting
+          args:
+            requestsPerMinute: 100
+            burstCapacity: 200
+
+  # Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+  # Circuit Breaker Configuration
+  cloud:
+    circuitbreaker:
+      resilience4j:
+        instances:
+          auth-service-cb:
+            failure-rate-threshold: 50
+            wait-duration-in-open-state: 30s
+            sliding-window-size: 10
+            minimum-number-of-calls: 5
+          patient-service-cb:
+            failure-rate-threshold: 50
+            wait-duration-in-open-state: 30s
+            sliding-window-size: 10
+            minimum-number-of-calls: 5
+          doctor-service-cb:
+            failure-rate-threshold: 50
+            wait-duration-in-open-state: 30s
+            sliding-window-size: 10
+            minimum-number-of-calls: 5
+          appointment-service-cb:
+            failure-rate-threshold: 50
+            wait-duration-in-open-state: 30s
+            sliding-window-size: 10
+            minimum-number-of-calls: 5
+          billing-service-cb:
+            failure-rate-threshold: 50
+            wait-duration-in-open-state: 30s
+            sliding-window-size: 10
+            minimum-number-of-calls: 5
+          notification-service-cb:
+            failure-rate-threshold: 50
+            wait-duration-in-open-state: 30s
+            sliding-window-size: 10
+            minimum-number-of-calls: 5
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:mySecretKey123456789012345678901234567890}
+  expiration: 900000  # 15 minutes
+
+# Rate Limiting Configuration
+rate-limiting:
+  default-requests-per-minute: 100
+  default-burst-capacity: 200
+  endpoints:
+    /api/v1/auth/login:
+      requests-per-minute: 10
+      burst-capacity: 20
+    /api/v1/auth/register:
+      requests-per-minute: 5
+      burst-capacity: 10
+
+# Logging Configuration
+logging:
+  level:
+    com.pm.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
+    org.springframework.security: INFO
+    io.jsonwebtoken: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/gateway.log
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,gateway
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# OpenAPI Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha

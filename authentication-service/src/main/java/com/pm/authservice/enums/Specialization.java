@@ -1,0 +1,19 @@
+package com.pm.authservice.enums;
+
+public enum Specialization {
+    GENERAL_MEDICINE,
+    CARDIOLOGY,
+    DERMATOLOGY,
+    ORTHOPEDICS,
+    PEDIATRICS,
+    NEUROLOGY,
+    PSYCHIATRY,
+    GYNECOLOGY,
+    UROLOGY,
+    ONCOLOGY,
+    RADIOLOGY,
+    ANESTHESIOLOGY,
+    EMERGENCY_MEDICINE,
+    INTERNAL_MEDICINE,
+    SURGERY
+}

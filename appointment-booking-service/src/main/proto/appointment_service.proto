@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package appointment;
+option java_multiple_files = true;
+option java_package = "appointment";
+
+service AppointmentService {
+    rpc BookAppointment(BookAppointmentRequest) returns (BookAppointmentResponse);
+    rpc GetAvailableSlots(AvailabilityRequest) returns (AvailabilityResponse);
+    rpc CancelAppointment(CancelRequest) returns (CancelResponse);
+    rpc RescheduleAppointment(RescheduleRequest) returns (RescheduleResponse);
+    rpc GetAppointment(GetAppointmentRequest) returns (GetAppointmentResponse);
+    rpc GetPatientAppointments(GetPatientAppointmentsRequest) returns (GetPatientAppointmentsResponse);
+    rpc GetDoctorAppointments(GetDoctorAppointmentsRequest) returns (GetDoctorAppointmentsResponse);
+}
+
+message BookAppointmentRequest {
+    int64 patient_id = 1;
+    int64 doctor_id = 2;
+    string appointment_date_time = 3;
+    int32 duration_minutes = 4;
+    string appointment_type = 5;
+    string notes = 6;
+}
+
+message BookAppointmentResponse {
+    string appointment_id = 1;
+    string status = 2;
+    string message = 3;
+}
+
+message AvailabilityRequest {
+    int64 doctor_id = 1;
+    string date = 2;
+    int32 duration = 3;
+}
+
+message AvailabilityResponse {
+    repeated AvailableSlot available_slots = 1;
+}
+
+message AvailableSlot {
+    int64 doctor_id = 1;
+    string start_time = 2;
+    string end_time = 3;
+    bool available = 4;
+}
+
+message CancelRequest {
+    string appointment_id = 1;
+}
+
+message CancelResponse {
+    string status = 1;
+    string message = 2;
+}
+
+message RescheduleRequest {
+    string appointment_id = 1;
+    string new_appointment_date_time = 2;
+    int32 duration_minutes = 3;
+}
+
+message RescheduleResponse {
+    string appointment_id = 1;
+    string status = 2;
+    string message = 3;
+}
+
+message GetAppointmentRequest {
+    string appointment_id = 1;
+}
+
+message GetAppointmentResponse {
+    Appointment appointment = 1;
+}
+
+message GetPatientAppointmentsRequest {
+    int64 patient_id = 1;
+    int32 page = 2;
+    int32 size = 3;
+}
+
+message GetPatientAppointmentsResponse {
+    repeated Appointment appointments = 1;
+    int32 total_pages = 2;
+    int64 total_elements = 3;
+}
+
+message GetDoctorAppointmentsRequest {
+    int64 doctor_id = 1;
+    string date = 2;
+}
+
+message GetDoctorAppointmentsResponse {
+    repeated Appointment appointments = 1;
+}
+
+message Appointment {
+    string appointment_id = 1;
+    int64 patient_id = 2;
+    int64 doctor_id = 3;
+    string appointment_date_time = 4;
+    int32 duration_minutes = 5;
+    string status = 6;
+    string type = 7;
+    string notes = 8;
+    string created_at = 9;
+    string updated_at = 10;
+}

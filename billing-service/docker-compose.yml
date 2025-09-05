@@ -1,0 +1,39 @@
+version: '3.9'
+
+services:
+  billing-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "4001:4001"
+      - "9001:9001"
+    depends_on:
+      - billing-db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://billing-db:5432/billingdb
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+    networks:
+      - internal
+
+  billing-db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: billingdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - billing-data:/var/lib/postgresql/data
+    networks:
+      - internal
+
+volumes:
+  billing-data:
+
+networks:
+  internal:
+    external: true

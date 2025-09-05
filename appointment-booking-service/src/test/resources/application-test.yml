@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  h2:
+    console:
+      enabled: true
+
+grpc:
+  client:
+    doctor-service:
+      address: 'static://localhost:9091'
+    patient-service:  
+      address: 'static://localhost:9092'
+
+appointment:
+  events:
+    topic: test-appointment-events
+
+logging:
+  level:
+    com.pm.appointmentservice: DEBUG
+    net.devh.boot.grpc: DEBUG

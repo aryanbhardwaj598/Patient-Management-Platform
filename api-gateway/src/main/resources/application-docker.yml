@@ -1,0 +1,89 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        # Authentication Service
+        - id: auth-service
+          uri: http://authentication-service:8080
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: auth-service-cb
+                fallbackUri: forward:/fallback/auth
+        
+        # Patient Service
+        - id: patient-service
+          uri: http://patient-service:8080
+          predicates:
+            - Path=/api/v1/patients/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: patient-service-cb
+                fallbackUri: forward:/fallback/patient
+        
+        # Doctor Service
+        - id: doctor-service
+          uri: http://doctor-service:8080
+          predicates:
+            - Path=/api/v1/doctors/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: doctor-service-cb
+                fallbackUri: forward:/fallback/doctor
+        
+        # Appointment Service
+        - id: appointment-service
+          uri: http://appointment-service:8080
+          predicates:
+            - Path=/api/v1/appointments/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: appointment-service-cb
+                fallbackUri: forward:/fallback/appointment
+        
+        # Billing Service
+        - id: billing-service
+          uri: http://billing-service:8080
+          predicates:
+            - Path=/api/v1/billing/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: billing-service-cb
+                fallbackUri: forward:/fallback/billing
+        
+        # Notification Service
+        - id: notification-service
+          uri: http://notification-service:8080
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - StripPrefix=0
+            - name: CircuitBreaker
+              args:
+                name: notification-service-cb
+                fallbackUri: forward:/fallback/notification
+
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+jwt:
+  secret: ${JWT_SECRET:mySecretKey123456789012345678901234567890}
+
+logging:
+  level:
+    com.pm.gateway: INFO
+    org.springframework.cloud.gateway: INFO

@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  authentication-service:
+    build: .
+    ports:
+      - "8084:8080"  # REST API
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=auth_db
+      - DB_USERNAME=auth_user
+      - DB_PASSWORD=auth_pass
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=mySecretKey123456789012345678901234567890
+      - EMAIL_USERNAME=${EMAIL_USERNAME}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD}
+      - EMAIL_FROM_ADDRESS=noreply@hospital.com
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=auth_db
+      - POSTGRES_USER=auth_user
+      - POSTGRES_PASSWORD=auth_pass
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+      - ./src/main/resources/data.sql:/docker-entrypoint-initdb.d/data.sql
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_auth_data:/data
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+volumes:
+  postgres_auth_data:
+  redis_auth_data:
+
+networks:
+  patient-management-network:
+    external: true

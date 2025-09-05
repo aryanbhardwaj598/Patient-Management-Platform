@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/appointment_db_dev
+    username: ${DB_USERNAME:appointment_user}
+    password: ${DB_PASSWORD:appointment_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+grpc:
+  client:
+    doctor-service:
+      address: 'static://localhost:9091'
+    patient-service:  
+      address: 'static://localhost:9092'
+
+logging:
+  level:
+    com.pm.appointmentservice: DEBUG
+    net.devh.boot.grpc: DEBUG
+    org.springframework.kafka: DEBUG

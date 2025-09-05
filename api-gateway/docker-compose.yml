@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build: .
+    ports:
+      - "8080:8080"  # Main API Gateway
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=mySecretKey123456789012345678901234567890
+    depends_on:
+      - redis
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_gateway_data:/data
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+volumes:
+  redis_gateway_data:
+
+networks:
+  patient-management-network:
+    external: true

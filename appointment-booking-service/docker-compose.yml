@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  appointment-booking-service:
+    build: .
+    ports:
+      - "8083:8080"  # REST API
+      - "9093:9090"  # gRPC
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=appointment_db
+      - DB_USERNAME=appointment_user
+      - DB_PASSWORD=appointment_pass
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - DOCTOR_SERVICE_HOST=doctor-service
+      - DOCTOR_SERVICE_PORT=9091
+      - PATIENT_SERVICE_HOST=patient-service
+      - PATIENT_SERVICE_PORT=9092
+    depends_on:
+      - postgres
+      - kafka
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=appointment_db
+      - POSTGRES_USER=appointment_user
+      - POSTGRES_PASSWORD=appointment_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./src/main/resources/data.sql:/docker-entrypoint-initdb.d/data.sql
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    environment:
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+    ports:
+      - "9094:9092"
+    depends_on:
+      - zookeeper
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2182:2181"
+    networks:
+      - patient-management-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  patient-management-network:
+    external: true
